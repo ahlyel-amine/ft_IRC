@@ -1,5 +1,17 @@
 # **ft_IRC**
 
+![Building an IRC server](docs/article/png/00-cover.png)
+
+## Documentation
+
+- [Architecture and internals](docs/ARCHITECTURE.md): data structures, main loop, every command and the reply codes, checked against the running server.
+- [Article on Medium](https://medium.com/@ahlyel-amine/building-an-irc-server-from-zero-sockets-poll-and-a-chat-protocol-from-1988-04faca649826) ([Markdown source](docs/article/medium-article.md)): sockets, `poll()` and the IRC protocol for beginners, how this server works, and a guide for building your own.
+
+![The main loop](docs/article/png/09-main-loop.png)
+
+Diagrams are in [docs/article/diagrams](docs/article/diagrams) (SVG) and [docs/article/png](docs/article/png) (2x PNG, rendered with `docs/article/render.sh`).
+
+
 ## **Navigation Table:**
 
 1. [What is IRC protocole.](#what-is-irc-protocole)

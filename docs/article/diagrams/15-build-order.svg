@@ -1,0 +1,78 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:17px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#2e6f8e}
+    .d{font-size:13px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .n{font-size:30px;font-weight:700;fill:#2e6f8e}
+    .nw{font-size:30px;font-weight:700;fill:#fff}
+  </style>
+  <rect width="1000" height="600" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">A build order that tests itself</text>
+  <text class="s" x="40" y="86">Each step is usable with nc before the next one starts. Steps 1 to 3 are the hard part.</text>
+
+  <g>
+    <rect class="box" x="40" y="440" width="210" height="130" rx="10"/>
+    <text class="n" x="56" y="476">1</text><text class="h" x="84" y="472">Echo server</text>
+    <text class="d" x="56" y="500">socket, bind, listen,</text>
+    <text class="d" x="56" y="518">accept one client,</text>
+    <text class="d" x="56" y="536">send back what it says</text>
+    <text class="f" x="56" y="558">test: nc localhost 6667</text>
+
+    <rect class="box" x="270" y="380" width="210" height="130" rx="10"/>
+    <text class="n" x="286" y="416">2</text><text class="h" x="314" y="412">poll() loop</text>
+    <text class="d" x="286" y="440">many clients, F_SETFL</text>
+    <text class="d" x="286" y="458">O_NONBLOCK, POLLOUT</text>
+    <text class="d" x="286" y="476">and an output queue</text>
+    <text class="f" x="286" y="498">test: 3 nc at once</text>
+
+    <rect class="box hot" x="500" y="320" width="210" height="130" rx="10"/>
+    <text class="nw" x="516" y="356">3</text><text class="h w" x="544" y="352">Line framing</text>
+    <text class="d w" x="516" y="380">per-client input buffer,</text>
+    <text class="d w" x="516" y="398">split on \r\n, keep tail,</text>
+    <text class="d w" x="516" y="416">512-byte limit</text>
+    <text class="f w" x="516" y="438">test: nc, Ctrl-D halves</text>
+
+    <rect class="box" x="730" y="260" width="230" height="130" rx="10"/>
+    <text class="n" x="746" y="296">4</text><text class="h" x="774" y="292">Parser + table</text>
+    <text class="d" x="746" y="320">prefix, command, params,</text>
+    <text class="d" x="746" y="338">trailing; map from name</text>
+    <text class="d" x="746" y="356">to handler; 421</text>
+    <text class="f" x="746" y="378">test: FOO → 421</text>
+  </g>
+
+  <g>
+    <rect class="box" x="40" y="250" width="210" height="130" rx="10"/>
+    <text class="n" x="56" y="286">5</text><text class="h" x="84" y="282">Registration</text>
+    <text class="d" x="56" y="310">PASS NICK USER,</text>
+    <text class="d" x="56" y="328">451 gate, 001–004,</text>
+    <text class="d" x="56" y="346">PING → PONG</text>
+    <text class="f" x="56" y="368">test: irssi connects</text>
+
+    <rect class="box" x="270" y="190" width="210" height="130" rx="10"/>
+    <text class="n" x="286" y="226">6</text><text class="h" x="314" y="222">PRIVMSG</text>
+    <text class="d" x="286" y="250">nick to nick, correct</text>
+    <text class="d" x="286" y="268">prefix nick!user@host,</text>
+    <text class="d" x="286" y="286">401, 411, 412</text>
+    <text class="f" x="286" y="308">test: irssi ↔ nc</text>
+
+    <rect class="box" x="500" y="130" width="210" height="130" rx="10"/>
+    <text class="n" x="516" y="166">7</text><text class="h" x="544" y="162">Channels</text>
+    <text class="d" x="516" y="190">JOIN, PART, QUIT,</text>
+    <text class="d" x="516" y="208">channel PRIVMSG, 353</text>
+    <text class="d" x="516" y="226">366, empty → delete</text>
+    <text class="f" x="516" y="248">test: 3 users, 1 room</text>
+
+    <rect class="box" x="730" y="110" width="230" height="130" rx="10"/>
+    <text class="n" x="746" y="146">8</text><text class="h" x="774" y="142">Operators</text>
+    <text class="d" x="746" y="170">KICK, INVITE, TOPIC,</text>
+    <text class="d" x="746" y="188">MODE i t k o l, 482,</text>
+    <text class="d" x="746" y="206">handover when op leaves</text>
+    <text class="f" x="746" y="228">test: the list in Part 3</text>
+  </g>
+</svg>

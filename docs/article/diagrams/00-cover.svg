@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="500" viewBox="0 0 1000 500">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;white-space:pre}
+    .t{font-size:52px;font-weight:700;fill:#fff}
+    .s{font-size:20px;fill:#e3ecf0}
+    .m{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#121212}
+    .p{fill:#2e6f8e;font-weight:700}
+    .r{fill:#e3120b;font-weight:700}
+    .g{fill:#6b7780}
+  </style>
+  <rect width="1000" height="500" fill="#2e6f8e"/>
+  <rect x="0" y="430" width="1000" height="70" fill="#e3120b"/>
+  <text class="t" x="50" y="110">Building an IRC server</text>
+  <text class="s" x="50" y="150">ft_irc in C++98: sockets, poll() and a chat</text>
+  <text class="s" x="50" y="176">protocol from 1988, explained from zero.</text>
+
+  <!-- three little clients -->
+  <g transform="translate(50,226)">
+    <rect x="0" y="0" width="110" height="44" rx="8" fill="#fff"/>
+    <text x="16" y="28" style="font-size:16px;font-weight:700;fill:#121212">irssi</text>
+    <rect x="0" y="62" width="110" height="44" rx="8" fill="#fff"/>
+    <text x="16" y="90" style="font-size:16px;font-weight:700;fill:#121212">nc</text>
+    <rect x="0" y="124" width="110" height="44" rx="8" fill="#fff"/>
+    <text x="16" y="152" style="font-size:16px;font-weight:700;fill:#121212">bot</text>
+    <path d="M110 22C170 22 190 84 236 84" stroke="#e3ecf0" stroke-width="2.5" fill="none"/>
+    <path d="M110 84H236" stroke="#e3ecf0" stroke-width="2.5" fill="none"/>
+    <path d="M110 146C170 146 190 84 236 84" stroke="#e3ecf0" stroke-width="2.5" fill="none"/>
+    <rect x="236" y="52" width="120" height="64" rx="10" fill="#e3120b"/>
+    <text x="252" y="80" style="font-size:16px;font-weight:700;fill:#fff">ircserv</text>
+    <text x="252" y="101" style="font-family:Menlo,monospace;font-size:13px;fill:#fff">:6667</text>
+  </g>
+
+  <rect x="440" y="196" width="530" height="220" rx="12" fill="#fff"/>
+  <rect x="440" y="196" width="530" height="36" rx="12" fill="#e3ecf0"/>
+  <rect x="440" y="220" width="530" height="12" fill="#e3ecf0"/>
+  <circle cx="464" cy="214" r="6" fill="#e3120b"/><circle cx="484" cy="214" r="6" fill="#c3ced5"/><circle cx="504" cy="214" r="6" fill="#c3ced5"/>
+  <text class="m" x="460" y="258"><tspan class="g">$</tspan> nc 127.0.0.1 6667</text>
+  <text class="m" x="460" y="280"><tspan class="p">PASS pass42</tspan></text>
+  <text class="m" x="460" y="298"><tspan class="p">NICK alice</tspan></text>
+  <text class="m" x="460" y="316"><tspan class="p">USER alice 0 * :Alice</tspan></text>
+  <text class="m" x="460" y="338">:IRCserv.1337.ma <tspan class="r">001</tspan> alice :Welcome to Kamikazi network, alice</text>
+  <text class="m" x="460" y="360"><tspan class="p">JOIN #lab</tspan></text>
+  <text class="m" x="460" y="382">:alice!Alice@127.0.0.1 JOIN #lab</text>
+  <text class="m" x="460" y="400">:IRCserv.1337.ma <tspan class="r">353</tspan> alice = #lab :@alice</text>
+
+  <text class="s" x="50" y="472" style="fill:#fff;font-weight:700">42 / 1337 school project</text>
+</svg>

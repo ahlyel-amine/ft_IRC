@@ -1,0 +1,85 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:18px;font-weight:700;font-family:Menlo,Consolas,monospace}
+    .f{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#2e6f8e}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .col{font-size:15px;font-weight:700;fill:#2e6f8e;letter-spacing:1px}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .rl{stroke:#e3120b;stroke-width:2.5;fill:none;marker-end:url(#r)}
+    .lab{font-size:14px;fill:#e3120b;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="600" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">Five system calls to open a door</text>
+  <text class="s" x="40" y="86">What a TCP server does before the first byte of chat arrives, and what the client does to reach it.</text>
+
+  <text class="col" x="40" y="128">SERVER (ircserv)</text>
+  <text class="col" x="700" y="128">CLIENT</text>
+
+  <!-- server column -->
+  <rect class="box" x="40" y="142" width="300" height="62" rx="10"/>
+  <text class="h" x="58" y="170">socket()</text>
+  <text class="d" x="58" y="192">Ask the kernel for a TCP endpoint: an fd.</text>
+
+  <rect class="box" x="40" y="222" width="300" height="62" rx="10"/>
+  <text class="h" x="58" y="250">bind(0.0.0.0:6667)</text>
+  <text class="d" x="58" y="272">Attach it to a port on every interface.</text>
+
+  <rect class="box" x="40" y="302" width="300" height="62" rx="10"/>
+  <text class="h" x="58" y="330">listen(128)</text>
+  <text class="d" x="58" y="352">Accept connections; queue up to 128.</text>
+
+  <rect class="box hot" x="40" y="382" width="300" height="62" rx="10"/>
+  <text class="h w" x="58" y="410">accept()</text>
+  <text class="d w" x="58" y="432">Take one waiting client: a NEW fd for it.</text>
+
+  <rect class="box" x="40" y="462" width="300" height="62" rx="10"/>
+  <text class="h" x="58" y="490">recv() / send()</text>
+  <text class="d" x="58" y="512">Read and write bytes on that new fd.</text>
+
+  <path class="ln" d="M190 204V218"/>
+  <path class="ln" d="M190 284V298"/>
+  <path class="ln" d="M190 364V378"/>
+  <path class="ln" d="M190 444V458"/>
+
+  <!-- source refs -->
+  <text class="f" x="360" y="178">SetSockFd()</text>
+  <text class="f" x="360" y="258">SetSockFd()</text>
+  <text class="f" x="360" y="338">SocketListen()</text>
+  <text class="f" x="360" y="440">JoinServer()</text>
+  <text class="f" x="360" y="498">ReplyToClient()</text>
+  <text class="d" x="360" y="198" style="fill:#6b7780">+ setsockopt(SO_REUSEADDR)</text>
+
+  <!-- client column -->
+  <rect class="box" x="660" y="142" width="300" height="62" rx="10"/>
+  <text class="h" x="678" y="170">socket()</text>
+  <text class="d" x="678" y="192">Same call on the client side.</text>
+
+  <rect class="box" x="660" y="302" width="300" height="62" rx="10"/>
+  <text class="h" x="678" y="330">connect(host, 6667)</text>
+  <text class="d" x="678" y="352">Knock: TCP handshake with the server.</text>
+
+  <rect class="box" x="660" y="462" width="300" height="62" rx="10"/>
+  <text class="h" x="678" y="490">send() / recv()</text>
+  <text class="d" x="678" y="512">PASS, NICK, USER … and replies.</text>
+
+  <path class="ln" d="M810 204V298"/>
+  <path class="ln" d="M810 364V458"/>
+
+  <path class="rl" d="M660 340C560 340 520 396 344 398"/>
+  <text class="lab" x="480" y="366">handshake</text>
+  <path class="rl" d="M656 494H504"/>
+  <path class="rl" d="M504 506H656"/>
+  <text class="lab" x="530" y="532">bytes both ways</text>
+
+  <text class="s" x="40" y="572">The listening fd only produces new connections. Chat traffic always flows on the fd that accept() returned.</text>
+</svg>

@@ -1,0 +1,82 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:18px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#2e6f8e}
+    .m{font-family:Menlo,Consolas,monospace;font-size:14px;fill:#121212}
+    .ms{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#121212}
+    .r{fill:#e3120b;font-weight:700}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .err{fill:#fff5f4;stroke:#e3120b;stroke-width:2;stroke-dasharray:7 5}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .el{stroke:#e3120b;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#r)}
+    .lab{font-size:14px;fill:#2e6f8e;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+    .labr{font-size:14px;fill:#e3120b;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="600" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">From a line to a member function</text>
+  <text class="s" x="40" y="86">Client::ParsAndExec() in src/Client.cpp: split, uppercase, gate, look up, call.</text>
+
+  <rect class="box" x="40" y="112" width="560" height="44" rx="8"/>
+  <text class="m" x="58" y="140">privmsg #lab :hello there</text>
+  <text class="f" x="360" y="140">one line from BufferFeed()</text>
+
+  <rect class="box" x="40" y="184" width="560" height="80" rx="10"/>
+  <text class="h" x="58" y="212">setCmd()  + uppercase Cmd[0]</text>
+  <text class="d" x="58" y="234">split on spaces; at the first ':' the rest is one word</text>
+  <text class="m" x="58" y="254">["PRIVMSG", "#lab", "hello there"]</text>
+  <path class="ln" d="M320 156V180"/>
+
+  <rect class="box" x="40" y="292" width="560" height="64" rx="10"/>
+  <text class="h" x="58" y="320">registered, or PASS / NICK / USER / QUIT ?</text>
+  <text class="d" x="58" y="342">the only four commands allowed before the welcome</text>
+  <path class="ln" d="M320 264V288"/>
+
+  <rect class="box hot" x="40" y="384" width="560" height="64" rx="10"/>
+  <text class="h w" x="58" y="412">DoCmd.find(Cmd[0])</text>
+  <text class="ms w" x="58" y="434">(this-&gt;*DoCmd["PRIVMSG"])(Cmd)  →  SendPrvMsg(Cmd)</text>
+  <path class="ln" d="M320 356V380"/>
+  <text class="lab" x="330" y="374">yes</text>
+
+  <rect class="err" x="40" y="476" width="270" height="56" rx="8"/>
+  <text class="ms" x="54" y="509" style="fill:#e3120b">451 … :You have not registered</text>
+  <rect class="err" x="330" y="476" width="270" height="56" rx="8"/>
+  <text class="ms" x="344" y="509" style="fill:#e3120b">421 … :Unknown command</text>
+  <path class="el" d="M60 356C20 380 20 450 60 472"/>
+  <text class="labr" x="10" y="420">no</text>
+  <path class="el" d="M465 448V472"/>
+  <text class="labr" x="474" y="466">not found</text>
+
+  <text class="d" x="40" y="562">After the call: if PASS, NICK and USER are now all set, send 001, 002, 003 once.</text>
+
+  <!-- table -->
+  <rect class="box" x="640" y="112" width="320" height="452" rx="12"/>
+  <text class="h" x="660" y="142">DoCmd, filled in Client()</text>
+  <text class="f" x="660" y="162">src/Client.cpp:10 · 16 entries</text>
+  <text class="ms" x="660" y="194">PASS     → setSrvPss</text>
+  <text class="ms" x="660" y="216">NICK     → setNckName</text>
+  <text class="ms" x="660" y="238">USER     → setUsrName</text>
+  <text class="ms" x="660" y="260">JOIN     → joinCommand</text>
+  <text class="ms" x="660" y="282">PART     → partCommand</text>
+  <text class="ms" x="660" y="304"><tspan class="r">PRIVMSG  → SendPrvMsg</tspan></text>
+  <text class="ms" x="660" y="326">KICK     → Kick</text>
+  <text class="ms" x="660" y="348">INVITE   → inviteCommand</text>
+  <text class="ms" x="660" y="370">TOPIC    → Topic</text>
+  <text class="ms" x="660" y="392">MODE     → modeCommand</text>
+  <text class="ms" x="660" y="414">QUIT     → QuitServer</text>
+  <text class="ms" x="660" y="436">PONG     → Pong</text>
+  <text class="ms" x="660" y="458">INFO     → Info</text>
+  <text class="ms" x="660" y="480">DATE     → getDate</text>
+  <text class="ms" x="660" y="502">BTCPRICE → btcPrice</text>
+  <text class="ms" x="660" y="524">ANONYMSG → anonyMsg</text>
+  <text class="d" x="660" y="550">new command = one function + one line</text>
+</svg>

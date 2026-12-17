@@ -1,0 +1,198 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><title>Preview: ft_irc article</title><style>body{max-width:700px;margin:40px auto;padding:0 20px;font:21px/1.58 Georgia,serif;color:#242424}
+h1{font:700 42px/1.2 Helvetica,Arial,sans-serif}h2{font:700 30px/1.25 Helvetica,Arial,sans-serif;margin-top:56px}
+h3{font:700 23px/1.3 Helvetica,Arial,sans-serif;margin-top:36px}figure{margin:32px -40px}img{width:100%}
+code{font:16px Menlo,monospace;background:#f2f2f2;padding:2px 4px;border-radius:3px}
+pre{background:#f2f2f2;padding:16px;overflow-x:auto;border-radius:4px}pre code{padding:0;background:none}
+hr{border:0;text-align:center;margin:48px 0}hr:after{content:"...";letter-spacing:12px;font-size:28px}
+.note{font:14px Helvetica,sans-serif;background:#e3ecf0;padding:10px 14px;border-left:4px solid #2e6f8e}</style></head><body><p class="note">Local preview, styled roughly like Medium. Not published anywhere.</p><h1>Building an IRC server from zero: sockets, poll() and a chat protocol from 1988</h1>
+<figure><img alt="Building an IRC server" src="png/00-cover.png"></figure>
+<p><em>ft_irc is a project from the 42 / 1337 curriculum: write a chat server in C++98 that a real IRC client can connect to. This article explains how such a server works, starting from nothing, then shows how our team built ours, and ends with a practical guide for anyone about to build their own.</em></p>
+<p>ft_irc was built by a team of three: <a href="https://github.com/jaguar-ks">jaguar-ks</a>, <a href="https://github.com/ahlyel-amine">ahlyel-amine</a> and <a href="https://github.com/bleuuone">bleuuone</a>. The code is on <a href="https://github.com/ahlyel-amine/ft_IRC">GitHub</a>.</p>
+<p>The article has three parts:</p>
+<ul>
+<li><strong>Part 1</strong> explains networking and IRC from zero. Every term is defined the first time it appears.</li>
+<li><strong>Part 2</strong> walks through our server, <code>ircserv</code>, one stage at a time, with a diagram for each stage.</li>
+<li><strong>Part 3</strong> is a practical guide: what to build in which order, and what to test.</li>
+</ul>
+<p>Every server output in this article is real. It was produced by building the project with <code>make</code> and running <code>./bin/ircserv 6667 pass42</code> on macOS, with raw <code>nc</code> connections, with the irssi 1.4.5 chat client, and with the project's own bots.</p>
+<hr>
+<h2>Part 1: how IRC and a network server work, from zero</h2>
+<h3>Clients and servers</h3>
+<p>A <strong>server</strong> is a program that waits for other programs to contact it. A <strong>client</strong> is a program that does the contacting. Your web browser is a client; the machine that sends you this page runs a server.</p>
+<p>For a chat system the picture looks like this: one server in the middle, and many clients connected to it. The clients never talk to each other directly. When alice writes to bob, alice's client sends the text to the server, and the server passes it on to bob's client. That is what <strong>relay</strong> means in <em>Internet Relay Chat</em>.</p>
+<figure><img alt="One server, many clients" src="png/01-client-server.png"></figure>
+<p>To find the server, a client needs its <strong>address</strong>. On the internet an address has two parts. The <strong>IP address</strong> (for example <code>127.0.0.1</code>, which always means "this same machine") picks the computer. The <strong>port</strong> (a number from 1 to 65535, for example <code>6667</code>) picks the program on that computer, because one computer can run many servers at once.</p>
+<h3>TCP: a reliable pipe</h3>
+<p>Client and server talk over <strong>TCP</strong> (Transmission Control Protocol). TCP gives the two programs a <strong>connection</strong>: a two-way pipe of bytes. Whatever one side writes into the pipe comes out at the other side complete and in the same order, or the connection reports an error. TCP takes care of lost and reordered network packets, so the programs never see them.</p>
+<p>One property of TCP surprises almost everyone the first time, and we come back to it below: TCP carries a <strong>stream</strong> of bytes, not separate messages.</p>
+<h3>Sockets and file descriptors</h3>
+<p>A program reaches the network through a <strong>socket</strong>: an object inside the operating system's <strong>kernel</strong> (the core of the operating system that controls the hardware) that represents one end of a connection.</p>
+<p>The program never touches the socket directly. It gets a <strong>file descriptor</strong>, or <strong>fd</strong>: a small integer such as 3 or 4 that names the socket, just as it would name an open file. The program then passes this number to <strong>system calls</strong>, which are requests to the kernel: "read from fd 4", "write to fd 5".</p>
+<p>A TCP server needs five system calls before the first chat message can arrive:</p>
+<ol>
+<li><code>socket()</code> asks the kernel for a new TCP socket and returns its fd.</li>
+<li><code>bind()</code> attaches the socket to an address and port, for example port 6667 on every network interface of the machine (<code>0.0.0.0</code>).</li>
+<li><code>listen()</code> turns it into a <strong>listening socket</strong>: one that accepts new connections instead of carrying data. The number given to <code>listen()</code> is how many waiting connections the kernel may queue.</li>
+<li><code>accept()</code> takes one waiting client and returns a <strong>new</strong> fd for that one connection.</li>
+<li><code>recv()</code> and <code>send()</code> read and write bytes on that new fd.</li>
+</ol>
+<p>The client side is shorter: <code>socket()</code>, then <code>connect()</code> to the server's address, then <code>send()</code> and <code>recv()</code>.</p>
+<figure><img alt="Five system calls to open a door" src="png/02-socket-calls.png"></figure>
+<p>Note the two kinds of fd on the server. The listening fd only ever produces new connections. Each client then has its own fd, and all chat traffic for that client goes through it.</p>
+<h3>Blocking, poll() and non-blocking I/O</h3>
+<p>By default these calls are <strong>blocking</strong>: <code>recv()</code> on alice's fd waits, doing nothing, until alice sends something. If the server is waiting inside <code>recv(alice)</code>, it cannot read bob's message or accept carol's connection. With one client that is fine; with a hundred it does not work.</p>
+<p>There are two common answers. One is to start a thread per client. The other, which the 42 subject requires, is <strong>I/O multiplexing</strong>: one system call that watches many fds at once. The classic calls are <code>select()</code> and <code>poll()</code>. You give <code>poll()</code> an array of <code>struct pollfd</code>, one entry per fd, saying which events you care about (<code>POLLIN</code>: "there is something to read"; <code>POLLOUT</code>: "there is room to write"). <code>poll()</code> sleeps until at least one fd is ready (or a timeout runs out), then fills in <code>revents</code> for each entry so you know exactly which fds to handle. The server then serves only those fds and calls <code>poll()</code> again. This repeating cycle is the server's <strong>event loop</strong>.</p>
+<figure><img alt="Waiting for one, or watching all" src="png/03-blocking-vs-poll.png"></figure>
+<p>The second half of the answer is <strong>non-blocking I/O</strong>. After <code>fcntl(fd, F_SETFL, O_NONBLOCK)</code>, a call that would have to wait returns at once with the error <code>EAGAIN</code> instead. <code>poll()</code> tells you when it is safe to read. Non-blocking mode makes sure a <code>send()</code> to a client that has stopped reading can never freeze the whole server: if the kernel's buffer for that client is full, <code>send()</code> returns, and the server keeps the rest of the data and tries again when <code>poll()</code> reports <code>POLLOUT</code>.</p>
+<h3>TCP is a stream: you need line framing</h3>
+<p>Back to the stream property. If a client sends two IRC lines, the server may receive them in one <code>recv()</code>, or in three pieces cut at random places. TCP guarantees the bytes and their order, not where the cuts fall.</p>
+<figure><img alt="TCP delivers a stream, not messages" src="png/04-tcp-stream.png"></figure>
+<p>So a server must keep a <strong>buffer</strong> for every client. Each <code>recv()</code> appends to it; every complete line (ending in <code>\r\n</code>, carriage return plus line feed) is cut off and handled; the unfinished tail stays for next time. IRC limits a line to 512 bytes including the <code>\r\n</code> (<a href="https://www.rfc-editor.org/rfc/rfc1459#section-2.3">RFC 1459, section 2.3</a>). The 42 subject tests exactly this: with <code>nc</code>, you type part of a command and press Ctrl-D, which sends what you typed without a newline, then type the rest.</p>
+<h3>The IRC protocol</h3>
+<p>IRC was created by Jarkko Oikarinen in 1988 (<a href="https://en.wikipedia.org/wiki/IRC">Wikipedia</a>) and described in <a href="https://www.rfc-editor.org/rfc/rfc1459">RFC 1459</a> (1993), updated by <a href="https://www.rfc-editor.org/rfc/rfc2812">RFC 2812</a> (2000). An RFC is a published technical standard. The <a href="https://modern.ircdocs.horse/">Modern IRC documentation</a> describes how today's servers and clients actually behave.</p>
+<p>The protocol is plain text: one message per line, words separated by spaces. A message has up to four parts:</p>
+<ul>
+<li>an optional <strong>prefix</strong> starting with <code>:</code>, saying who sent it, in the form <code>nick!user@host</code>. Servers add it when they relay a message; a client never needs to send one;</li>
+<li>a <strong>command</strong>, such as <code>PRIVMSG</code>, or a three-digit <strong>numeric reply</strong> code;</li>
+<li><strong>parameters</strong> separated by spaces;</li>
+<li>an optional <strong>trailing</strong> parameter that starts with <code>:</code> and may contain spaces. It runs to the end of the line.</li>
+</ul>
+<figure><img alt="Anatomy of an IRC line" src="png/05-irc-message.png"></figure>
+<p>The prefix cannot contain a space: the first space ends it.</p>
+<p>Numeric replies are how a server answers. <code>001</code> is the welcome. Codes in the 400s are errors, for example <code>433</code> "Nickname is already in use" or <code>461</code> "Not enough parameters".</p>
+<h3>Users, channels and operators</h3>
+<p>Every connected user has a <strong>nickname</strong> (nick) that no one else may use at the same time. A <strong>channel</strong> is a named chat room whose name starts with <code>#</code>. Whoever first joins a channel creates it and becomes its <strong>operator</strong>, shown as <code>@nick</code>. Operators manage the channel:</p>
+<ul>
+<li><code>KICK</code> removes a member;</li>
+<li><code>INVITE</code> lets someone into an invite-only channel;</li>
+<li><code>TOPIC</code> changes the channel's topic line;</li>
+<li><code>MODE</code> changes the channel's <strong>modes</strong>: <code>i</code> invite only, <code>t</code> only operators change the topic, <code>k</code> a key (password) is needed to join, <code>o</code> give or take operator status, <code>l</code> a limit on the number of members.</li>
+</ul>
+<p>Users can also send a <strong>private message</strong> straight to another nick, with no channel involved.</p>
+<figure><img alt="Users, channels and operators" src="png/06-irc-world.png"></figure>
+<h3>Registration</h3>
+<p>A new connection must <strong>register</strong> before it can do anything else. The client sends three lines: <code>PASS</code> with the server's password, <code>NICK</code> with a nickname, and <code>USER</code> with a username and a real name. When all three are accepted, the server replies with the welcome numerics <code>001</code>, <code>002</code>, <code>003</code>.</p>
+<figure><img alt="Registration" src="png/07-registration.png"></figure>
+<p>That is everything needed to understand an IRC server. The rest of this article is about how ours does it.</p>
+<hr>
+<h2>Part 2: how our ft_irc does it</h2>
+<h3>Start-up</h3>
+<p><code>ircserv</code> takes two arguments, a port and a password:</p>
+<pre><code>./bin/ircserv 6667 pass42</code></pre>
+<p><code>main()</code> checks the arguments, sets a <code>SIGINT</code> handler so Ctrl-C ends the loop cleanly, and ignores <code>SIGPIPE</code>. Without that, writing to a client that has just disconnected would kill the server. The port must contain only digits and be at least 1024; the password may contain only letters and digits.</p>
+<p>The listening socket is created on the first pass of the loop by <code>SocketListen()</code>: <code>getaddrinfo("0.0.0.0", port)</code>, <code>socket()</code>, <code>setsockopt(SO_REUSEADDR)</code> (so a restarted server can bind the port again at once), <code>bind()</code>, <code>listen(fd, 128)</code>.</p>
+<h3>Three classes hold everything</h3>
+<figure><img alt="Three classes hold the whole server" src="png/08-architecture.png"></figure>
+<p>There is exactly one <code>Server</code> object. It holds the array for <code>poll()</code> (<code>vector&lt;pollfd&gt; ClFds</code>, whose first entry is the listening socket), every client (<code>map&lt;int, Client&gt;</code>, keyed by socket fd) and every channel (<code>map&lt;string, Channel*&gt;</code>, keyed by name).</p>
+<p>A <code>Client</code> holds what the server knows about one connection: its fd, nickname, username, real name, whether it has registered, its input buffer, and the list of channels it has joined.</p>
+<p>A <code>Channel</code> holds its name, topic, key and limit, three lists of <code>Client*</code> (members, operators, invited users) and four booleans for the modes <code>i</code>, <code>l</code>, <code>k</code> and <code>t</code>. The channel's pointers point at the <code>Client</code> objects inside the server's map. That is safe because a <code>std::map</code> never moves its elements in memory, and a client is removed from every channel before it is erased from the map.</p>
+<h3>The main loop</h3>
+<figure><img alt="The main loop" src="png/09-main-loop.png"></figure>
+<p><code>main()</code> calls <code>launchServer()</code> in a loop until Ctrl-C. Each call is one round: <code>poll()</code> over all fds, then, for each fd with <code>POLLIN</code>:</p>
+<ul>
+<li>the listening fd: <code>JoinServer()</code> calls <code>accept()</code>, stores a new <code>Client</code> and adds its fd to the <code>poll()</code> array;</li>
+<li>a client fd: <code>ReplyToClient()</code> calls <code>recv()</code>. A result of 0 or less means the client has gone; the server tells its channels with a <code>QUIT</code> and removes it.</li>
+</ul>
+<p><code>poll()</code> is called with a timeout of 0, which means "return at once", and each new fd goes through <code>fcntl()</code> with <code>O_NONBLOCK</code> before it is added to the array.</p>
+<h3>From bytes to lines</h3>
+<figure><img alt="One buffer per client" src="png/10-line-buffer.png"></figure>
+<p>Each client has a string buffer. <code>ReplyToClient()</code> appends what <code>recv()</code> returned. If the buffer has no <code>'\n'</code> yet, it simply waits, so a command typed in pieces with Ctrl-D in <code>nc</code> works. Once there is a newline, <code>BufferFeed()</code> splits the buffer into lines, strips a trailing <code>'\r'</code> (so lines ending in a bare <code>\n</code> also work) and runs each non-empty line.</p>
+<h3>From a line to a command: the dispatch table</h3>
+<figure><img alt="From a line to a member function" src="png/11-dispatch.png"></figure>
+<p><code>Client::ParsAndExec()</code> handles one line in four steps.</p>
+<ol>
+<li><strong>Split.</strong> <code>setCmd()</code> cuts the line at spaces, and at the first <code>:</code> takes the rest of the line as one final word: <code>privmsg #lab :hello there</code> becomes <code>["privmsg", "#lab", "hello there"]</code>. The command word is then uppercased, so <code>join</code> and <code>JOIN</code> mean the same.</li>
+<li><strong>Gate.</strong> Before registration only <code>PASS</code>, <code>NICK</code>, <code>USER</code> and <code>QUIT</code> are accepted. Anything else gets <code>451 :You have not registered</code>.</li>
+<li><strong>Look up and call.</strong> Every command is a member function of <code>Client</code>, stored in a map from command name to member-function pointer:</li>
+</ol>
+<pre><code>map&lt;string, bool (Client::*)(vector&lt;string&gt;)&gt; DoCmd;
+// in the constructor:
+this-&gt;DoCmd[&quot;PRIVMSG&quot;] = &amp;Client::SendPrvMsg;   // 16 entries in total
+// in ParsAndExec():
+rt = (this-&gt;*DoCmd[this-&gt;Cmd[0]])(this-&gt;Cmd);</code></pre>
+<p>A name that is not in the map gets <code>421 :Unknown command</code>. Adding a command means writing one function and adding one line to the constructor.</p>
+<ol>
+<li><strong>Welcome.</strong> If <code>PASS</code>, <code>NICK</code> and <code>USER</code> have now all succeeded, the server sends <code>001</code> to <code>003</code> once:</li>
+</ol>
+<pre><code>:IRCserv.1337.ma 001 alice :Welcome to Kamikazi network, alice
+:IRCserv.1337.ma 002 alice :Your host is [IRCserv.1337.ma], running version 0.1.0
+:IRCserv.1337.ma 003 alice :This Server[IRCserv.1337.ma] was created on Thu Dec 17 19:53:24 2026</code></pre>
+<p>Replies go through two helpers: one builds numeric replies (<code>:IRCserv.1337.ma &lt;code&gt; &lt;nick&gt; …</code>), the other builds relayed messages (<code>:nick!name@host COMMAND target :text</code>) for one client or for every member of a channel.</p>
+<h3>Channels: JOIN and its four gates</h3>
+<figure><img alt="JOIN: four gates in a row" src="png/12-join-checks.png"></figure>
+<p><code>JOIN #lab,#priv sekret</code> is split into a queue of channel names and a queue of keys. A name must start with <code>#</code>, be 2 to 51 characters long and contain no space, comma, colon or control character; otherwise the reply is <code>476</code>.</p>
+<p>If the channel does not exist, it is created and the joiner becomes its first member and operator. If it exists, the join goes through four checks in a row, each with its own error: the key (<code>475</code>), the member limit (<code>471</code>), "already a member" (<code>443</code>), and the invitation for an invite-only channel (<code>473</code>; a successful join uses the invitation up). When all four pass, everyone in the channel, the newcomer included, sees the join, and the newcomer gets the member list:</p>
+<pre><code>:bob!Bob@127.0.0.1 JOIN #lab
+:IRCserv.1337.ma 353 bob = #lab :@alice bob
+:IRCserv.1337.ma 366 bob #lab :End of /NAMES list.</code></pre>
+<p><code>PART</code> leaves a channel; <code>PRIVMSG #lab :text</code> reaches every member except the sender; <code>KICK</code>, <code>INVITE</code> and <code>TOPIC</code> follow the operator rules from Part 1. When the last operator leaves with members remaining, the first member is made operator and the channel sees <code>MODE #lab +o &lt;nick&gt;</code>. An empty channel is deleted.</p>
+<h3>MODE</h3>
+<figure><img alt="MODE: flags into a queue, arguments in order" src="png/13-mode-parser.png"></figure>
+<p><code>MODE #lab</code> alone lists the channel's flags (<code>324</code>). With a modestring, only an operator gets through. The modestring is read into a queue of (sign, letter) pairs, then each pair is handled by its own small function, taking arguments from the rest of the line in order: <code>k</code> takes a key, <code>o</code> a nick, <code>+l</code> a number. Each change that takes effect is announced to the channel on its own line.</p>
+<h3>The part we are proudest of: the whole thing working together</h3>
+<p>If we had to pick one part to be proudest of, it would not be a single file or function but the whole project. So this section is about what only exists when every piece works at once.</p>
+<figure><img alt="The whole system, end to end" src="png/14-whole-system.png"></figure>
+<p>ft_irc is a small, complete system. A real chat client, irssi, connects to it with no special settings, registers, joins channels, sets modes and kicks members. Next to the server run two bots, built from the same repository: separate programs that connect over TCP and register with <code>PASS</code>, <code>NICK</code> and <code>USER</code> like any user. <strong>Emet</strong> answers <code>DATE</code> (and <code>BTCPRICE</code>, through libcurl); <strong>AnonyMsg</strong> makes <code>ANONYMSG</code> work. <code>docker-compose up</code> builds and starts all three programs.</p>
+<p>Here is one request going all the way around, taken from a test run. carol types <code>DATE</code>. The server finds the client named Emet and forwards the request to it. The bot, which is just another client of our own server, parses the line and answers with an ordinary <code>PRIVMSG</code>, which the server relays back to carol:</p>
+<pre><code>:Emet!Emet@127.0.0.1 PRIVMSG carol :Thu Dec 17 20:06:14 2026</code></pre>
+<p><code>ANONYMSG dave :you left your laptop open</code> works differently: the server checks that AnonyMsg is online and then writes the message to dave itself, with AnonyMsg's name as the sender:</p>
+<pre><code>:AnonyMsg!AnonyMsg@127.0.0.1 PRIVMSG dave :you left your laptop open</code></pre>
+<p>Every piece from the earlier sections is involved: <code>poll()</code> notices carol's bytes, the buffer produces a line, the dispatch table finds the handler, the server talks to a second client that is itself built on the same protocol, and the answer goes back through the same path. Three programs and a third-party client, all speaking one protocol.</p>
+<hr>
+<h2>Part 3: a practical guide to building your own IRC server</h2>
+<h3>A build order that tests itself</h3>
+<figure><img alt="A build order that tests itself" src="png/15-build-order.png"></figure>
+<p>Build in an order where every step can be tested with <code>nc</code> before the next one starts.</p>
+<ol>
+<li><strong>Echo server.</strong> <code>socket</code>, <code>bind</code>, <code>listen</code>, <code>accept</code> one client, send back what it says. Test: <code>nc localhost 6667</code>.</li>
+<li><strong>The <code>poll()</code> loop.</strong> Many clients at once. Set <code>O_NONBLOCK</code> with <code>F_SETFL</code>, give each client an output buffer, ask for <code>POLLOUT</code> only while that buffer is not empty. Test: three <code>nc</code> windows at once, and one that never reads.</li>
+<li><strong>Line framing.</strong> A per-client input buffer, split on <code>\r\n</code>, keep the tail, cap the length at 512 bytes. Test: <code>nc</code> with Ctrl-D halves.</li>
+<li><strong>Parser and dispatch table.</strong> Prefix, command, parameters, trailing parameter; a map from command name to handler; <code>421</code> for the rest.</li>
+<li><strong>Registration.</strong> <code>PASS</code>, <code>NICK</code>, <code>USER</code>, the <code>451</code> gate, <code>001</code> to <code>004</code>, and <code>PING</code> answered with <code>PONG</code>. Test: irssi connects and stays connected.</li>
+<li><strong>PRIVMSG between nicks</strong>, with the prefix <code>nick!username@host</code>.</li>
+<li><strong>Channels.</strong> <code>JOIN</code>, <code>PART</code>, <code>QUIT</code>, channel messages, <code>353</code> and <code>366</code>, empty channels deleted.</li>
+<li><strong>Operators.</strong> <code>KICK</code>, <code>INVITE</code>, <code>TOPIC</code>, <code>MODE</code> with <code>i t k o l</code>, <code>482</code> for non-operators, and a new operator when the last one leaves.</li>
+</ol>
+<p>Steps 1 to 3 are where most of the difficulty is. Everything after step 4 is adding entries to a table.</p>
+<h3>Test cases</h3>
+<p>These are the cases we ran for this article. Each was run against <code>ircserv</code> with <code>nc</code> or a small Python client, and the ones marked <em>irssi</em> also through irssi 1.4.5. They are worth running against any server.</p>
+<p><strong>Registration</strong></p>
+<ul>
+<li><code>PASS wrong</code> → <code>464 :Password incorrect</code>.</li>
+<li><code>JOIN #x</code> before registering → <code>451</code>.</li>
+<li><code>NICK</code> with a nickname already in use → <code>433</code>.</li>
+<li><code>NICK 9bad</code> → <code>432 :Erroneus nickname</code>.</li>
+<li><code>USER</code> with too few words → <code>461</code>.</li>
+<li>irssi connects with default settings and gets the welcome. <em>irssi</em></li>
+<li>irssi sends <code>CAP LS 302</code> before registering. A server without capability support may answer <code>421</code>, which clients take as "no capabilities" (<a href="https://ircv3.net/specs/extensions/capability-negotiation">IRCv3</a>). Ours answers <code>451</code>, and irssi registers normally. <em>irssi</em></li>
+</ul>
+<p><strong>Messages</strong></p>
+<ul>
+<li><code>PRIVMSG nobody :x</code> → <code>401</code>.</li>
+<li><code>PRIVMSG #lab :x</code> from someone not in <code>#lab</code> → <code>404</code>.</li>
+</ul>
+<p><strong>Channels and operators</strong></p>
+<ul>
+<li>The first <code>JOIN</code> makes you <code>@</code> in the <code>353</code> list.</li>
+<li><code>MODE #c +k key</code>, then <code>JOIN #c</code> without the key → <code>475</code>; with it → success.</li>
+<li><code>MODE #c +l 1</code>, then a second <code>JOIN</code> → <code>471</code>.</li>
+<li><code>MODE #c +i</code>, <code>JOIN</code> → <code>473</code>; after <code>INVITE</code> → success.</li>
+<li><code>MODE #c +t</code>, then <code>TOPIC #c :x</code> from a non-operator → <code>482</code>.</li>
+<li><code>KICK #c nick</code> from a non-operator → <code>482</code>; from an operator, everyone sees the <code>KICK</code>. <em>irssi</em></li>
+<li>The last operator leaves while others remain: someone must become operator.</li>
+</ul>
+<p><strong>Robustness</strong></p>
+<ul>
+<li>Send a command in two halves with a pause in between (Ctrl-D in <code>nc</code>).</li>
+<li>Every command with zero words, too few, and too many.</li>
+<li>Kill a client with Ctrl-C in <code>nc</code>: the others see a <code>QUIT</code> and the channel lists stay correct.</li>
+</ul>
+<h3>Further reading</h3>
+<ul>
+<li><a href="https://www.rfc-editor.org/rfc/rfc1459">RFC 1459</a> and <a href="https://www.rfc-editor.org/rfc/rfc2812">RFC 2812</a>, the IRC standards.</li>
+<li><a href="https://modern.ircdocs.horse/">Modern IRC documentation</a>, which describes what current clients expect.</li>
+<li><a href="https://beej.us/guide/bgnet/">Beej's Guide to Network Programming</a>, the classic introduction to sockets.</li>
+<li>The manual pages for <a href="https://man7.org/linux/man-pages/man2/poll.2.html">poll(2)</a> and <a href="https://man7.org/linux/man-pages/man2/fcntl.2.html">fcntl(2)</a>.</li>
+<li>Our <a href="https://github.com/ahlyel-amine/ft_IRC/blob/main/docs/ARCHITECTURE.md">architecture document</a>, with every command and reply code.</li>
+</ul>
+<p><em>ft_irc was written by jaguar-ks, ahlyel-amine and bleuuone at 1337 (42 network).</em></p></body></html>

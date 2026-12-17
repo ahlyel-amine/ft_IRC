@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="480" viewBox="0 0 1000 480">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:19px;font-weight:700}
+    .m{font-family:Menlo,Consolas,monospace;font-size:15px;fill:#121212}
+    .r{fill:#e3120b;font-weight:700}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .lab{font-size:14px;fill:#e3120b;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+  </defs>
+  <rect width="1000" height="480" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">TCP delivers a stream, not messages</text>
+  <text class="s" x="40" y="86">The bytes arrive complete and in order, but the cuts between recv() calls fall anywhere.</text>
+
+  <text class="h" x="40" y="132">The client sends two lines</text>
+  <rect class="box" x="40" y="146" width="920" height="46" rx="8"/>
+  <text class="m" x="58" y="175">PRIVMSG #lab :hello<tspan class="r">\r\n</tspan>JOIN #x<tspan class="r">\r\n</tspan></text>
+
+  <text class="h" x="40" y="236">The server may receive them in three pieces</text>
+  <rect class="box" x="40" y="250" width="250" height="46" rx="8"/>
+  <text class="m" x="58" y="279">PRIVMSG #la</text>
+  <rect class="box" x="310" y="250" width="290" height="46" rx="8"/>
+  <text class="m" x="328" y="279">b :hello<tspan class="r">\r\n</tspan>JO</text>
+  <rect class="box" x="620" y="250" width="180" height="46" rx="8"/>
+  <text class="m" x="638" y="279">IN #x<tspan class="r">\r\n</tspan></text>
+  <text class="d" x="58" y="318">recv() #1</text>
+  <text class="d" x="328" y="318">recv() #2</text>
+  <text class="d" x="638" y="318">recv() #3</text>
+
+  <text class="h" x="40" y="368">So the server keeps a buffer per client</text>
+  <text class="d" x="40" y="394">Append every piece to that client's buffer. Cut off and run each complete line ending in <tspan class="r">\r\n</tspan>.</text>
+  <text class="d" x="40" y="414">Keep the unfinished tail for the next recv(). IRC lines are at most 512 bytes, \r\n included.</text>
+  <text class="d" x="40" y="446">The 42 subject tests this with nc and Ctrl-D, which sends what you typed so far without a newline.</text>
+</svg>

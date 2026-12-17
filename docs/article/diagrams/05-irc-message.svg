@@ -1,0 +1,52 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:19px;font-weight:700}
+    .m{font-family:Menlo,Consolas,monospace;font-size:20px;fill:#121212}
+    .r{fill:#e3120b;font-weight:700}
+    .p{fill:#2e6f8e;font-weight:700}
+    .k{font-size:14px;font-weight:700;fill:#2e6f8e}
+    .kr{font-size:14px;font-weight:700;fill:#e3120b}
+    .d{font-size:14px;fill:#3a3a3a}
+    .br{stroke:#2e6f8e;stroke-width:2;fill:none}
+    .brr{stroke:#e3120b;stroke-width:2;fill:none}
+  </style>
+  <rect width="1000" height="520" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">Anatomy of an IRC line</text>
+  <text class="s" x="40" y="86">Plain text, one message per line, words separated by spaces (RFC 1459, RFC 2812).</text>
+
+  <!-- message from a user: char width ~12.04px at 20px Menlo -->
+  <text class="h" x="40" y="134">A message relayed by the server</text>
+  <rect x="40" y="148" width="920" height="56" rx="8" fill="#fff"/>
+  <text class="m" x="56" y="184"><tspan class="p">:bob!bob@127.0.0.1</tspan> PRIVMSG #lab <tspan class="r">:hello lab</tspan>\r\n</text>
+  <!-- brackets: prefix 0-18 chars, PRIVMSG 19-26, #lab 27-31, trailing 32-42, CRLF 42-46 -->
+  <path class="br" d="M58 212V220H271V212"/>
+  <path class="br" d="M286 212V220H367V212"/>
+  <path class="br" d="M382 212V220H427V212"/>
+  <path class="brr" d="M442 212V220H563V212"/>
+  <path class="br" d="M568 212V220H612V212"/>
+  <text class="k" x="58" y="242">prefix: who sent it</text>
+  <text class="d" x="58" y="261">nick!user@host</text>
+  <text class="k" x="286" y="242">command</text>
+  <text class="k" x="382" y="242">target</text>
+  <text class="kr" x="442" y="242">trailing</text>
+  <text class="d" x="442" y="261">after ':' spaces allowed</text>
+  <text class="k" x="620" y="242">end of line</text>
+
+  <text class="h" x="40" y="320">A numeric reply from the server</text>
+  <rect x="40" y="334" width="920" height="56" rx="8" fill="#fff"/>
+  <text class="m" x="56" y="370"><tspan class="p">:IRCserv.1337.ma</tspan> <tspan class="r">433</tspan> bob :Nickname is already in use</text>
+  <path class="br" d="M58 398V406H247V398"/>
+  <path class="brr" d="M262 398V406H295V398"/>
+  <path class="br" d="M310 398V406H343V398"/>
+  <path class="br" d="M358 398V406H681V398"/>
+  <text class="k" x="58" y="428">server name</text>
+  <text class="kr" x="262" y="428">code</text>
+  <text class="k" x="310" y="428">nick</text>
+  <text class="k" x="372" y="428">human-readable text</text>
+
+  <text class="d" x="40" y="474">Three-digit codes tell the client exactly what happened: 001 welcome, 4xx errors such as 433 nickname in use.</text>
+  <text class="d" x="40" y="494">The prefix may not contain spaces: the first space ends it. A client never needs to send a prefix.</text>
+</svg>

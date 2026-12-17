@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:19px;font-weight:700}
+    .m{font-family:Menlo,Consolas,monospace;font-size:14px;fill:#121212}
+    .mp{font-family:Menlo,Consolas,monospace;font-size:14px;fill:#2e6f8e;font-weight:700}
+    .mr{font-family:Menlo,Consolas,monospace;font-size:14px;fill:#e3120b}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .err{fill:#fff5f4;stroke:#e3120b;stroke-width:2;stroke-dasharray:7 5}
+    .ln{stroke:#2e6f8e;stroke-width:2;fill:none;marker-end:url(#a)}
+    .rl{stroke:#121212;stroke-width:2;fill:none;marker-end:url(#k)}
+    .el{stroke:#e3120b;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#r)}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="k" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#121212"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="580" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">Registration: three lines to get in</text>
+  <text class="s" x="40" y="86">PASS, NICK and USER, in any order. The welcome comes when all three have succeeded.</text>
+
+  <!-- lifelines -->
+  <rect class="box" x="40" y="110" width="160" height="44" rx="8"/>
+  <text class="h" x="62" y="139">client</text>
+  <rect class="box hot" x="800" y="110" width="160" height="44" rx="8"/>
+  <text class="h w" x="822" y="139">ircserv</text>
+  <path d="M120 154V540" stroke="#2e6f8e" stroke-width="2" stroke-dasharray="3 5"/>
+  <path d="M880 154V540" stroke="#e3120b" stroke-width="2" stroke-dasharray="3 5"/>
+
+  <!-- happy path -->
+  <path class="ln" d="M120 190H876"/>
+  <text class="mp" x="140" y="182">PASS pass42</text>
+  <text class="d" x="600" y="182">password checked now, kept</text>
+  <path class="ln" d="M120 234H876"/>
+  <text class="mp" x="140" y="226">NICK alice</text>
+  <text class="d" x="600" y="226">valid and free: kept</text>
+  <path class="ln" d="M120 278H876"/>
+  <text class="mp" x="140" y="270">USER alice 0 * :Alice</text>
+  <text class="d" x="600" y="270">all three set: registered</text>
+
+  <path class="rl" d="M880 322H124"/>
+  <text class="m" x="140" y="314">:IRCserv.1337.ma 001 alice :Welcome to Kamikazi network, alice</text>
+  <path class="rl" d="M880 352H124"/>
+  <text class="m" x="140" y="344">:IRCserv.1337.ma 002 alice :Your host is [IRCserv.1337.ma], running …</text>
+  <path class="rl" d="M880 382H124"/>
+  <text class="m" x="140" y="374">:IRCserv.1337.ma 003 alice :This Server[IRCserv.1337.ma] was created on …</text>
+
+  <!-- error lane -->
+  <rect class="err" x="140" y="406" width="720" height="128" rx="10"/>
+  <text class="h" x="160" y="436" style="fill:#e3120b">What goes wrong before that</text>
+  <text class="mp" x="160" y="464">JOIN #x</text>
+  <text class="mr" x="400" y="464">451 alice JOIN :You have not registered</text>
+  <text class="mp" x="160" y="490">PASS wrong</text>
+  <text class="mr" x="400" y="490">464 alice :Password incorrect</text>
+  <text class="mp" x="160" y="512">NICK alice</text>
+  <text class="d" x="160" y="530" style="font-size:12px">(taken, no nick yet)</text>
+  <text class="mr" x="400" y="516">433 * :Nickname is already in use</text>
+</svg>

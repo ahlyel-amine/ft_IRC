@@ -1,0 +1,61 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="456" viewBox="0 0 1000 456">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:18px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#2e6f8e}
+    .m{font-family:Menlo,Consolas,monospace;font-size:15px;fill:#121212}
+    .ms{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#121212}
+    .r{fill:#e3120b;font-weight:700}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .err{fill:#fff5f4;stroke:#e3120b;stroke-width:2;stroke-dasharray:7 5}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .el{stroke:#e3120b;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#r)}
+    .lab{font-size:13px;fill:#2e6f8e;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="456" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">MODE: flags into a queue, arguments in order</text>
+  <text class="s" x="40" y="86">src/mode.cpp. Only an operator gets past the first check; MODE #chan alone just lists the flags (324).</text>
+
+  <rect class="box" x="40" y="112" width="920" height="46" rx="8"/>
+  <text class="m" x="58" y="141">MODE #lab <tspan class="r">+kl</tspan> sekret 5</text>
+  <text class="d" x="420" y="141">modestring, then one argument per k, o and +l</text>
+
+  <rect class="box" x="40" y="190" width="300" height="140" rx="10"/>
+  <text class="h" x="58" y="220">getOperations()</text>
+  <text class="d" x="58" y="244">walk the modestring, remember</text>
+  <text class="d" x="58" y="264">the sign, push (sign, letter)</text>
+  <text class="ms" x="58" y="294">queue: (+,k) (+,l)</text>
+  <text class="d" x="58" y="318" style="font-size:12px">s, n ignored · other letters → 501</text>
+  <path class="ln" d="M190 158V186"/>
+
+  <rect class="box hot" x="380" y="190" width="300" height="140" rx="10"/>
+  <text class="h w" x="398" y="220">modeSelector(), per pair</text>
+  <text class="d w" x="398" y="244">k, o, +l take the next argument</text>
+  <text class="ms w" x="398" y="274">(+,k) ← arg 1 "sekret"</text>
+  <text class="ms w" x="398" y="296">(+,l) ← arg 2 "5"</text>
+  <text class="d w" x="398" y="318" style="font-size:12px">missing argument → 461</text>
+  <path class="ln" d="M340 260H376"/>
+
+  <rect class="box" x="720" y="190" width="240" height="140" rx="10"/>
+  <text class="h" x="738" y="220">one controller each</text>
+  <text class="f" x="738" y="244">inviteOnlyController  i</text>
+  <text class="f" x="738" y="264">topicController       t</text>
+  <text class="f" x="738" y="284">keyController         k</text>
+  <text class="f" x="738" y="304">operatorController    o</text>
+  <text class="f" x="738" y="324">limitController       l</text>
+  <path class="ln" d="M680 260H716"/>
+
+  <rect class="box" x="40" y="362" width="920" height="70" rx="10"/>
+  <text class="d" x="58" y="388" style="font-weight:700">Broadcast to the channel, one line per change that took effect (verified):</text>
+  <text class="ms" x="58" y="412">:op1!op1@127.0.0.1 MODE #t +k sekret          :op1!op1@127.0.0.1 MODE #t +l 5</text>
+
+</svg>

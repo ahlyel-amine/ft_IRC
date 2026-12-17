@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="560" viewBox="0 0 1000 560">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:19px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:14px;fill:#2e6f8e}
+    .m{font-family:Menlo,Consolas,monospace;font-size:15px;fill:#121212}
+    .op{font-family:Menlo,Consolas,monospace;font-size:15px;fill:#e3120b;font-weight:700}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .rl{stroke:#e3120b;stroke-width:2.5;fill:none;marker-end:url(#r)}
+    .lab{font-size:14px;fill:#e3120b;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="560" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">Users, channels and operators</text>
+  <text class="s" x="40" y="86">Everyone has a unique nickname. A channel is a named room; its operators (@) run it.</text>
+
+  <!-- server frame -->
+  <rect x="40" y="110" width="600" height="410" rx="14" fill="none" stroke="#2e6f8e" stroke-width="2" stroke-dasharray="4 6"/>
+  <text class="f" x="60" y="138">server IRCserv.1337.ma</text>
+
+  <!-- channel #lab -->
+  <rect class="box" x="60" y="156" width="260" height="210" rx="12"/>
+  <text class="h" x="80" y="190">#lab</text>
+  <text class="d" x="140" y="190">modes +t +k</text>
+  <text class="op" x="80" y="226">@alice</text>
+  <text class="m" x="80" y="252">bob</text>
+  <text class="m" x="80" y="278">carol</text>
+  <text class="d" x="80" y="314">topic: build night</text>
+  <text class="d" x="80" y="340">key: needed to join</text>
+
+  <!-- channel #help -->
+  <rect class="box" x="360" y="156" width="260" height="210" rx="12"/>
+  <text class="h" x="380" y="190">#help</text>
+  <text class="d" x="450" y="190">mode +i</text>
+  <text class="op" x="380" y="226">@bob</text>
+  <text class="m" x="380" y="252">dave</text>
+  <text class="d" x="380" y="314">invite only: dave was</text>
+  <text class="d" x="380" y="340">invited by bob</text>
+
+  <!-- private message -->
+  <rect class="box" x="60" y="400" width="560" height="96" rx="12"/>
+  <text class="h" x="80" y="432">Private message</text>
+  <text class="m" x="80" y="460">PRIVMSG dave :hi</text>
+  <text class="d" x="80" y="482">goes to one user only, no channel needed</text>
+  <path class="rl" d="M420 456H560"/>
+  <text class="lab" x="440" y="446">alice → dave</text>
+
+  <!-- legend -->
+  <rect class="box" x="670" y="110" width="290" height="410" rx="12"/>
+  <text class="h" x="690" y="144">What an operator can do</text>
+  <text class="f" x="690" y="178">KICK #lab bob</text>
+  <text class="d" x="690" y="198">remove a member</text>
+  <text class="f" x="690" y="228">INVITE dave #help</text>
+  <text class="d" x="690" y="248">let someone into a +i channel</text>
+  <text class="f" x="690" y="278">TOPIC #lab :text</text>
+  <text class="d" x="690" y="298">set the topic (anyone, unless +t)</text>
+  <text class="f" x="690" y="328">MODE #lab +itkol …</text>
+  <text class="d" x="690" y="352"><tspan style="font-weight:700">i</tspan>  invite only</text>
+  <text class="d" x="690" y="374"><tspan style="font-weight:700">t</tspan>  only operators change the topic</text>
+  <text class="d" x="690" y="396"><tspan style="font-weight:700">k</tspan>  key (password) to join</text>
+  <text class="d" x="690" y="418"><tspan style="font-weight:700">o</tspan>  give or take operator status</text>
+  <text class="d" x="690" y="440"><tspan style="font-weight:700">l</tspan>  limit on the number of members</text>
+  <text class="d" x="690" y="478">The first person to JOIN a channel</text>
+  <text class="d" x="690" y="498">creates it and becomes its operator.</text>
+</svg>

@@ -1,0 +1,102 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="580" viewBox="0 0 1000 580">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:17px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#2e6f8e}
+    .m{font-family:Menlo,Consolas,monospace;font-size:14px;fill:#121212}
+    .ms{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#e3120b}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .err{fill:#fff5f4;stroke:#e3120b;stroke-width:2;stroke-dasharray:7 5}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .el{stroke:#e3120b;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#r)}
+    .lab{font-size:13px;fill:#2e6f8e;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="580" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">JOIN: four gates in a row</text>
+  <text class="s" x="40" y="86">src/join.cpp. Each channel in the list goes through the gates; the first one that says no ends it.</text>
+
+  <rect class="box" x="40" y="110" width="920" height="46" rx="8"/>
+  <text class="m" x="58" y="139">JOIN #lab,#priv sekret</text>
+  <text class="d" x="300" y="139">joinParser(): queue of names  [#lab, #priv]   queue of keys  [sekret]</text>
+
+  <!-- new channel -->
+  <rect class="box" x="40" y="190" width="200" height="110" rx="10"/>
+  <text class="h" x="56" y="218">channel exists?</text>
+  <text class="d" x="56" y="242">no: initiateChannel()</text>
+  <text class="d" x="56" y="262">you are its first</text>
+  <text class="d" x="56" y="282">member and @operator</text>
+  <path class="ln" d="M140 156V186"/>
+
+  <!-- gates -->
+  <rect class="box" x="280" y="190" width="150" height="110" rx="10"/>
+  <text class="h" x="296" y="218">1 key</text>
+  <text class="f" x="296" y="238">lockControll</text>
+  <text class="d" x="296" y="262">+k and next</text>
+  <text class="d" x="296" y="282">key wrong?</text>
+
+  <rect class="box" x="450" y="190" width="150" height="110" rx="10"/>
+  <text class="h" x="466" y="218">2 limit</text>
+  <text class="f" x="466" y="238">limitControll</text>
+  <text class="d" x="466" y="262">+l and members</text>
+  <text class="d" x="466" y="282">≥ limit?</text>
+
+  <rect class="box" x="620" y="190" width="150" height="110" rx="10"/>
+  <text class="h" x="636" y="218">3 member</text>
+  <text class="f" x="636" y="238">isMemberControll</text>
+  <text class="d" x="636" y="262">already in</text>
+  <text class="d" x="636" y="282">the channel?</text>
+
+  <rect class="box" x="790" y="190" width="170" height="110" rx="10"/>
+  <text class="h" x="806" y="218">4 invite</text>
+  <text class="f" x="806" y="238">inviteOnlyControll</text>
+  <text class="d" x="806" y="262">+i and not invited?</text>
+  <text class="d" x="806" y="282">(invite is used up)</text>
+
+  <path class="ln" d="M240 245H276"/>
+  <text class="lab" x="250" y="232">yes</text>
+  <path class="ln" d="M430 245H446"/>
+  <path class="ln" d="M600 245H616"/>
+  <path class="ln" d="M770 245H786"/>
+
+  <!-- errors -->
+  <rect class="err" x="280" y="330" width="150" height="54" rx="8"/>
+  <text class="ms" x="292" y="352">475 bad key</text>
+  <text class="d" x="292" y="372" style="font-size:12px">Cannot join (+k)</text>
+  <rect class="err" x="450" y="330" width="150" height="54" rx="8"/>
+  <text class="ms" x="462" y="352">471 full</text>
+  <text class="d" x="462" y="372" style="font-size:12px">Cannot join (+l)</text>
+  <rect class="err" x="620" y="330" width="150" height="54" rx="8"/>
+  <text class="ms" x="632" y="352">443 already on</text>
+  <text class="d" x="632" y="372" style="font-size:12px">that channel</text>
+  <rect class="err" x="790" y="330" width="170" height="54" rx="8"/>
+  <text class="ms" x="802" y="352">473 invite only</text>
+  <text class="d" x="802" y="372" style="font-size:12px">You must be invited</text>
+  <path class="el" d="M355 300V326"/>
+  <path class="el" d="M525 300V326"/>
+  <path class="el" d="M695 300V326"/>
+  <path class="el" d="M875 300V326"/>
+
+  <!-- success -->
+  <rect class="box hot" x="280" y="420" width="680" height="130" rx="10"/>
+  <text class="h w" x="298" y="450">all four pass: joinChannel()</text>
+  <text class="m w" x="298" y="478">:bob!Bob@127.0.0.1 JOIN #lab</text>
+  <text class="d w" x="620" y="478">to every member, bob too</text>
+  <text class="m w" x="298" y="502">:IRCserv.1337.ma 353 bob = #lab :@alice bob</text>
+  <text class="m w" x="298" y="526">:IRCserv.1337.ma 366 bob #lab :End of /NAMES list.</text>
+
+  <rect class="box" x="40" y="420" width="200" height="130" rx="10"/>
+  <text class="d" x="56" y="448">The new channel also</text>
+  <text class="d" x="56" y="468">gets JOIN, 353 and 366,</text>
+  <text class="d" x="56" y="488">with only you listed:</text>
+  <text class="m" x="56" y="516">:@alice</text>
+  <path class="ln" d="M140 300V416"/>
+</svg>

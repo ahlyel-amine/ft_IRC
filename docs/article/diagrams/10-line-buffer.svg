@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="372" viewBox="0 0 1000 372">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:19px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#2e6f8e}
+    .m{font-family:Menlo,Consolas,monospace;font-size:14px;fill:#121212}
+    .r{fill:#e3120b;font-weight:700}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .err{fill:#fff5f4;stroke:#e3120b;stroke-width:2;stroke-dasharray:7 5}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .el{stroke:#e3120b;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#r)}
+    .tag{font-size:13px;font-weight:700;fill:#2e6f8e}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="372" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">One buffer per client</text>
+  <text class="s" x="40" y="86">ReplyToClient() appends each recv() to client.bff. BufferFeed() runs lines once a '\n' is there.</text>
+
+  <!-- case 1 -->
+  <text class="h" x="40" y="130">A command cut in two</text>
+  <text class="tag" x="40" y="164">recv #1</text>
+  <rect class="box" x="120" y="144" width="250" height="32" rx="6"/>
+  <text class="m" x="132" y="166">PRIVMSG op1 :hel</text>
+  <text class="d" x="390" y="166">no '\n' in bff → return, keep it</text>
+
+  <text class="tag" x="40" y="210">recv #2</text>
+  <rect class="box" x="120" y="190" width="100" height="32" rx="6"/>
+  <text class="m" x="132" y="212">lo<tspan class="r">\r\n</tspan></text>
+  <text class="d" x="240" y="212">bff = </text>
+  <rect class="box" x="284" y="190" width="290" height="32" rx="6"/>
+  <text class="m" x="296" y="212">PRIVMSG op1 :hello<tspan class="r">\r\n</tspan></text>
+  <path class="ln" d="M574 206H616"/>
+  <rect class="box hot" x="620" y="190" width="340" height="32" rx="6"/>
+  <text class="m w" x="632" y="212">op1 gets  … PRIVMSG op1 :hello</text>
+
+  <rect class="box" x="40" y="284" width="920" height="64" rx="10"/>
+  <text class="d" x="58" y="310">One recv() can hold zero, one, or many lines. bff keeps the bytes until a '\n' arrives,</text>
+  <text class="d" x="58" y="330">then BufferFeed() splits the buffer into lines and runs each one.</text>
+</svg>

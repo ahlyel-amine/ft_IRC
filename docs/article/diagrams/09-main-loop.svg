@@ -1,0 +1,87 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:18px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#2e6f8e}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .dia{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .err{fill:#fff5f4;stroke:#e3120b;stroke-width:2;stroke-dasharray:7 5}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .el{stroke:#e3120b;stroke-width:2;fill:none;stroke-dasharray:6 5;marker-end:url(#r)}
+    .lab{font-size:14px;fill:#2e6f8e;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+    .labr{font-size:14px;fill:#e3120b;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="620" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">The main loop</text>
+  <text class="s" x="40" y="86">main() calls launchServer() again and again until Ctrl-C. Each call is one poll() round.</text>
+
+  <rect class="box" x="40" y="112" width="250" height="72" rx="10"/>
+  <text class="h" x="58" y="142">while (!interpted)</text>
+  <text class="f" x="58" y="166">main.cpp · SIGINT sets it</text>
+
+  <rect class="box" x="40" y="216" width="250" height="72" rx="10"/>
+  <text class="h" x="58" y="246">SocketListen()</text>
+  <text class="f" x="58" y="270">first round only</text>
+
+  <rect class="box hot" x="40" y="320" width="250" height="88" rx="10"/>
+  <text class="h w" x="58" y="350">poll(ClFds, n, 0)</text>
+  <text class="d w" x="58" y="374">timeout 0: returns at once,</text>
+  <text class="d w" x="58" y="394">with the ready fds marked</text>
+
+  <rect class="box" x="40" y="440" width="250" height="72" rx="10"/>
+  <text class="h" x="58" y="470">for each pollfd</text>
+  <text class="f" x="58" y="494">revents &amp; POLLIN ?</text>
+
+  <path class="ln" d="M165 184V212"/>
+  <path class="ln" d="M165 288V316"/>
+  <path class="ln" d="M165 408V436"/>
+  <path class="ln" d="M40 476C10 476 10 148 36 148"/>
+  <text class="lab" transform="rotate(-90 26 380)" x="26" y="380">next round</text>
+
+  <!-- listening branch -->
+  <rect class="box" x="370" y="112" width="270" height="110" rx="10"/>
+  <text class="h" x="388" y="142">JoinServer()</text>
+  <text class="d" x="388" y="166">accept() → new fd</text>
+  <text class="d" x="388" y="186">Clients[fd] = Client(fd, ip)</text>
+  <text class="d" x="388" y="206">ClFds.push_back({fd, POLLIN})</text>
+  <path class="ln" d="M290 460C330 460 330 168 366 168"/>
+  <text class="lab" x="300" y="240">listening fd</text>
+
+  <!-- client branch -->
+  <rect class="box" x="370" y="270" width="270" height="110" rx="10"/>
+  <text class="h" x="388" y="300">ReplyToClient()</text>
+  <text class="d" x="388" y="324">recv() up to 3000 bytes</text>
+  <text class="d" x="388" y="344">append to client.bff</text>
+  <text class="d" x="388" y="364">a '\n' in bff yet?</text>
+  <path class="ln" d="M290 490C340 490 340 326 366 326"/>
+  <text class="lab" x="304" y="420">client fd</text>
+
+  <rect class="box" x="720" y="270" width="240" height="110" rx="10"/>
+  <text class="h" x="738" y="300">BufferFeed()</text>
+  <text class="d" x="738" y="324">split on '\n', drop '\r'</text>
+  <text class="d" x="738" y="344">each line → ParsAndExec()</text>
+  <text class="d" x="738" y="364">QUIT → RemoveClient()</text>
+  <path class="ln" d="M640 325H716"/>
+  <text class="lab" x="660" y="316">yes</text>
+
+  <rect class="box" x="720" y="420" width="240" height="72" rx="10"/>
+  <text class="h" x="738" y="450">return, wait</text>
+  <text class="d" x="738" y="474">keep the partial line</text>
+  <path class="ln" d="M600 380C600 456 680 456 716 456"/>
+  <text class="lab" x="612" y="440">no</text>
+
+  <rect class="err" x="370" y="500" width="270" height="88" rx="10"/>
+  <text class="h" x="388" y="530" style="fill:#e3120b">recv() ≤ 0</text>
+  <text class="d" x="388" y="554">client left: QuitServer()</text>
+  <text class="d" x="388" y="574">then RemoveClient(fd)</text>
+  <path class="el" d="M420 380V496"/>
+</svg>

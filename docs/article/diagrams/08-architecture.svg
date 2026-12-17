@@ -1,0 +1,73 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="620" viewBox="0 0 1000 620">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:19px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#2e6f8e}
+    .m{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#121212}
+    .mw{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#fff}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .rl{stroke:#e3120b;stroke-width:2.5;fill:none;marker-end:url(#r)}
+    .lab{font-size:14px;fill:#e3120b;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="620" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">Three classes hold the whole server</text>
+  <text class="s" x="40" y="86">One Server owns the sockets and two maps. Channels point back at the Clients inside the map.</text>
+
+  <!-- Server -->
+  <rect class="box hot" x="40" y="112" width="400" height="250" rx="12"/>
+  <text class="h w" x="60" y="144">Server  (one instance)</text>
+  <text class="mw" x="60" y="166">inc/Server.hpp · src/Server.cpp</text>
+  <rect x="60" y="182" width="360" height="46" rx="6" fill="#fff"/>
+  <text class="m" x="74" y="202">vector&lt;pollfd&gt;        ClFds</text>
+  <text class="d" x="74" y="220" style="font-size:12px">handed to poll(); [0] is the listening socket</text>
+  <rect x="60" y="236" width="360" height="46" rx="6" fill="#fff"/>
+  <text class="m" x="74" y="256">map&lt;int, Client&gt;      Clients</text>
+  <text class="d" x="74" y="274" style="font-size:12px">key = socket fd, Client stored by value</text>
+  <rect x="60" y="290" width="360" height="46" rx="6" fill="#fff"/>
+  <text class="m" x="74" y="310">map&lt;string, Channel*&gt; Channels</text>
+  <text class="d" x="74" y="328" style="font-size:12px">key = exact channel name, created with new</text>
+
+  <!-- Client -->
+  <rect class="box" x="520" y="112" width="440" height="250" rx="12"/>
+  <text class="h" x="540" y="144">Client  (one per connection)</text>
+  <text class="f" x="540" y="166">inc/Client.hpp · src/Client.cpp + command files</text>
+  <text class="m" x="540" y="196">int ClntFd          string HstName</text>
+  <text class="m" x="540" y="218">string NckName, UsrName, RlName, SrvPss</text>
+  <text class="m" x="540" y="240">bool Regestred</text>
+  <text class="m" x="540" y="262">string bff          bytes not yet a line</text>
+  <text class="m" x="540" y="284">vector&lt;string&gt; Cmd  current line, split</text>
+  <text class="m" x="540" y="306">vector&lt;string&gt; Chnls channels joined</text>
+  <rect x="534" y="318" width="412" height="30" rx="6" fill="#e3ecf0"/>
+  <text class="m" x="540" y="338" style="fill:#e3120b;font-weight:700">map&lt;string, bool (Client::*)(…)&gt; DoCmd</text>
+
+  <!-- Channel -->
+  <rect class="box" x="40" y="400" width="560" height="180" rx="12"/>
+  <text class="h" x="60" y="432">Channel  (one per channel)</text>
+  <text class="f" x="60" y="454">inc/Channel.hpp · src/Channel.cpp</text>
+  <text class="m" x="60" y="484">string name, topic, password    size_t limit</text>
+  <text class="m" x="60" y="508">vector&lt;Client*&gt; members, operators, invited</text>
+  <text class="m" x="60" y="532">Privelege { invitOnly, limit, password, topic }</text>
+  <text class="d" x="60" y="560">four booleans = modes +i +l +k +t; +o is the operators list</text>
+
+  <!-- arrows -->
+  <path class="ln" d="M420 259H516"/>
+  <text class="lab" x="436" y="250">holds</text>
+  <path class="ln" d="M240 336V396"/>
+  <text class="lab" x="252" y="386">holds</text>
+  <path class="rl" d="M600 500C700 500 740 420 740 366"/>
+  <text class="lab" x="640" y="470">Client* pointers into the map</text>
+
+  <rect class="box" x="660" y="520" width="300" height="60" rx="10"/>
+  <text class="d" x="676" y="545">std::map nodes never move, so</text>
+  <text class="d" x="676" y="565">the pointers stay valid until erase.</text>
+</svg>

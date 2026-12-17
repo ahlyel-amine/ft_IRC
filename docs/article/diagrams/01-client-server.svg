@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="520" viewBox="0 0 1000 520">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:19px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:13px;fill:#2e6f8e}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none}
+    .lab{font-size:14px;fill:#e3120b;font-weight:600;stroke:#e3ecf0;stroke-width:8px;paint-order:stroke;stroke-linejoin:round}
+  </style>
+  <rect width="1000" height="520" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">One server, many clients</text>
+  <text class="s" x="40" y="86">A server waits at a known address. Each client opens its own TCP connection to it.</text>
+
+  <!-- clients -->
+  <rect class="box" x="40" y="130" width="230" height="86" rx="10"/>
+  <text class="h" x="58" y="162">alice</text>
+  <text class="f" x="58" y="184">irssi on a laptop</text>
+  <text class="d" x="58" y="204">a chat program (client)</text>
+
+  <rect class="box" x="40" y="246" width="230" height="86" rx="10"/>
+  <text class="h" x="58" y="278">bob</text>
+  <text class="f" x="58" y="300">nc 127.0.0.1 6667</text>
+  <text class="d" x="58" y="320">raw text, typed by hand</text>
+
+  <rect class="box" x="40" y="362" width="230" height="86" rx="10"/>
+  <text class="h" x="58" y="394">Emet</text>
+  <text class="f" x="58" y="416">bot/bin/ircbot</text>
+  <text class="d" x="58" y="436">a program acting as a user</text>
+
+  <!-- connections -->
+  <path class="ln" d="M270 173C420 173 460 270 590 270"/>
+  <path class="ln" d="M270 289H590"/>
+  <path class="ln" d="M270 405C420 405 460 308 590 308"/>
+  <text class="lab" x="380" y="180">TCP connection</text>
+  <text class="lab" x="380" y="282">TCP connection</text>
+  <text class="lab" x="300" y="392">TCP connection</text>
+
+  <!-- server -->
+  <rect class="box hot" x="590" y="130" width="370" height="318" rx="12"/>
+  <text class="h w" x="612" y="164">ircserv</text>
+  <text class="d w" x="612" y="188">address 0.0.0.0, port 6667, password pass42</text>
+
+  <rect x="612" y="208" width="326" height="40" rx="6" fill="#fff"/>
+  <text class="f" x="626" y="233">fd 3  listening socket: new clients</text>
+  <rect x="612" y="256" width="326" height="40" rx="6" fill="#fff"/>
+  <text class="f" x="626" y="281">fd 4  connection to alice</text>
+  <rect x="612" y="304" width="326" height="40" rx="6" fill="#fff"/>
+  <text class="f" x="626" y="329">fd 5  connection to bob</text>
+  <rect x="612" y="352" width="326" height="40" rx="6" fill="#fff"/>
+  <text class="f" x="626" y="377">fd 6  connection to Emet</text>
+  <text class="d w" x="612" y="424">Every connection is a file descriptor (a small</text>
+  <text class="d w" x="612" y="442">integer). Numbers here are an example.</text>
+
+  <text class="s" x="40" y="490">The server never talks first. It answers what each client sends, and relays messages between them.</text>
+</svg>

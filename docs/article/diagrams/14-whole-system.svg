@@ -1,0 +1,96 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1000" height="600" viewBox="0 0 1000 600">
+  <style>
+    text{font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;fill:#121212;white-space:pre}
+    .t{font-size:30px;font-weight:700}
+    .s{font-size:16px;fill:#4a5560}
+    .h{font-size:18px;font-weight:700}
+    .f{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#2e6f8e}
+    .ms{font-family:Menlo,Consolas,monospace;font-size:12px;fill:#121212}
+    .d{font-size:14px;fill:#3a3a3a}
+    .w{fill:#fff}
+    .box{fill:#fff;stroke:#2e6f8e;stroke-width:2}
+    .hot{fill:#e3120b;stroke:#e3120b}
+    .ln{stroke:#2e6f8e;stroke-width:2.5;fill:none;marker-end:url(#a)}
+    .rl{stroke:#e3120b;stroke-width:2.5;fill:none;marker-end:url(#r)}
+    .num{font-size:13px;font-weight:700;fill:#fff}
+  </style>
+  <defs>
+    <marker id="a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#2e6f8e"/></marker>
+    <marker id="r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10z" fill="#e3120b"/></marker>
+  </defs>
+  <rect width="1000" height="600" fill="#e3ecf0"/>
+  <text class="t" x="40" y="58">The whole system, end to end</text>
+  <text class="s" x="40" y="86">One server, real clients, and two bots that log in like users. docker-compose up starts the three programs.</text>
+
+  <rect x="300" y="110" width="400" height="460" rx="14" fill="none" stroke="#2e6f8e" stroke-width="2" stroke-dasharray="4 6"/>
+  <text class="f" x="316" y="132">docker-compose.yml</text>
+
+  <rect class="box hot" x="340" y="150" width="320" height="170" rx="12"/>
+  <text class="h w" x="360" y="180">ircserv  :6666</text>
+  <text class="d w" x="360" y="204">poll() loop · one buffer per client</text>
+  <text class="d w" x="360" y="224">DoCmd table · Channel objects</text>
+  <text class="d w" x="360" y="252">DATE, BTCPRICE → forward to Emet</text>
+  <text class="d w" x="360" y="272">ANONYMSG → send as AnonyMsg</text>
+  <text class="d w" x="360" y="300">container irc_server</text>
+
+  <rect class="box" x="340" y="370" width="150" height="120" rx="10"/>
+  <text class="h" x="356" y="398">Emet</text>
+  <text class="f" x="356" y="418">ircbot … 1</text>
+  <text class="d" x="356" y="442">ctime() for DATE</text>
+  <text class="d" x="356" y="462">libcurl for</text>
+  <text class="d" x="356" y="480">BTCPRICE</text>
+
+  <rect class="box" x="510" y="370" width="150" height="120" rx="10"/>
+  <text class="h" x="526" y="398">AnonyMsg</text>
+  <text class="f" x="526" y="418">ircbot … 2</text>
+  <text class="d" x="526" y="442">must be online</text>
+  <text class="d" x="526" y="462">for ANONYMSG</text>
+  <text class="d" x="526" y="480">to work</text>
+
+  <path class="ln" d="M415 370V324"/>
+  <path class="ln" d="M585 370V324"/>
+  <text class="d" x="340" y="520">both: PASS, NICK, USER, wait for 001,</text>
+  <text class="d" x="340" y="540">then read forever (bot/main.cpp)</text>
+
+  <!-- clients -->
+  <rect class="box" x="40" y="150" width="220" height="100" rx="10"/>
+  <text class="h" x="58" y="180">carol (nc)</text>
+  <text class="ms" x="58" y="206">DATE</text>
+  <text class="d" x="58" y="230">asks the date bot</text>
+
+  <rect class="box" x="40" y="300" width="220" height="100" rx="10"/>
+  <text class="h" x="58" y="330">dave (irssi)</text>
+  <text class="d" x="58" y="356">receives an anonymous</text>
+  <text class="d" x="58" y="376">message</text>
+
+  <path class="ln" d="M260 190H336"/>
+  <circle cx="298" cy="190" r="11" fill="#2e6f8e"/><text class="num" x="294" y="195">1</text>
+  <path class="rl" d="M440 370C440 345 470 345 470 324"/>
+  <circle cx="480" cy="350" r="11" fill="#e3120b"/><text class="num" x="476" y="355">2</text>
+  <path class="rl" d="M336 228C300 228 300 222 264 222"/>
+  <circle cx="300" cy="236" r="11" fill="#e3120b"/><text class="num" x="296" y="241">3</text>
+  <path class="rl" d="M340 300C300 300 300 350 264 350"/>
+
+  <!-- trace -->
+  <rect class="box" x="730" y="110" width="230" height="460" rx="12"/>
+  <text class="h" x="748" y="140">Verified trace</text>
+  <text class="d" x="748" y="166" style="font-weight:700">1  carol → server</text>
+  <text class="ms" x="748" y="186">DATE</text>
+  <text class="d" x="748" y="212" style="font-weight:700">server → Emet</text>
+  <text class="ms" x="748" y="232">:carol!Carol@127.0.0.1</text>
+  <text class="ms" x="748" y="248">  DATE  :Current time …</text>
+  <text class="d" x="748" y="274" style="font-weight:700">2  Emet → server</text>
+  <text class="ms" x="748" y="294">PRIVMSG carol :&lt;ctime&gt;</text>
+  <text class="d" x="748" y="320" style="font-weight:700">3  server → carol</text>
+  <text class="ms" x="748" y="340">:Emet!Emet@127.0.0.1</text>
+  <text class="ms" x="748" y="356">  PRIVMSG carol</text>
+  <text class="ms" x="748" y="372">  :Thu Dec 17 20:06:14 2026</text>
+  <text class="d" x="748" y="410" style="font-weight:700">ANONYMSG dave :you left…</text>
+  <text class="d" x="748" y="430">dave gets</text>
+  <text class="ms" x="748" y="450">:AnonyMsg!AnonyMsg@127…</text>
+  <text class="ms" x="748" y="466">  PRIVMSG dave</text>
+  <text class="ms" x="748" y="482">  :you left your laptop open</text>
+  <text class="d" x="748" y="518">The server writes this one</text>
+  <text class="d" x="748" y="538">itself, with AnonyMsg's</text>
+  <text class="d" x="748" y="558">name as the sender.</text>
+</svg>
